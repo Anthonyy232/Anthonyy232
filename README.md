@@ -48,14 +48,14 @@
 
 **Hare**: a browser extension for Chrome, Edge and Firefox that sets the speed of any video or audio, with keyboard shortcuts and two-tab sync. [Website](https://anthonyy232.github.io/Hare/) · [Source](https://github.com/Anthonyy232/Hare)
 
-<a href="https://anthonyy232.github.io/ModernLrcParser/">
+<a href="https://anthonyy232.github.io/ModernLrc/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/modernlrc-dark.png">
     <img src=".github/readme/modernlrc-light.png" alt="ModernLrc: every lyric, on time. An LRC file and C# that finds the line playing at 40 seconds.">
   </picture>
 </a>
 
-**ModernLrc**: a fast LRC lyrics parser and writer for .NET 10 and newer, with word timing, duet voices and diagnostics. [Website](https://anthonyy232.github.io/ModernLrcParser/) · [Source](https://github.com/Anthonyy232/ModernLrcParser)
+**ModernLrc**: a fast LRC lyrics parser and writer for .NET 10 and newer, with word timing, duet voices and diagnostics. [Website](https://anthonyy232.github.io/ModernLrc/) · [Source](https://github.com/Anthonyy232/ModernLrc)
 
 ### Other work
 
