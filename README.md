@@ -36,21 +36,19 @@ Each card shows one focused view of the product, taken from the project's own ca
 
 ## Refresh the inputs
 
-When a project's logo or captures change, copy the new files over the old ones and rebuild. With the project repos cloned side by side (Hotaru's clone may be named `JellyQuest`; set `HOTARU` to its folder name):
+When a project's logo or captures change, copy the new files over the old ones and rebuild. With the project repos cloned side by side:
 
 ```bash
 export MSYS_NO_PATHCONV=1   # only for Git Bash on Windows
-C=..   # folder holding Hare, Nagi, Paperize, Hotaru, Koma and ModernLrcParser
-HOTARU=Hotaru
+C=..   # folder holding Hare, Nagi, Paperize, Hotaru, Koma and ModernLrc
 I=readme/inputs
-for r in Hare Nagi Paperize $HOTARU Koma ModernLrcParser; do git -C $C/$r fetch -q origin; done
+for r in Hare Nagi Paperize Hotaru Koma ModernLrc; do git -C $C/$r fetch -q origin; done
 git -C $C/Hare show origin/main:assets/logo.svg > $I/hare-logo.svg
-git -C $C/Nagi show origin/master:assets/logo.svg > $I/nagi-logo.svg
-git -C $C/Paperize show origin/master:app/src/main/ic_launcher.svg > $I/paperize-logo.svg
-git -C $C/$HOTARU show origin/main:branding/hotaru-symbol-on-light.svg > $I/hotaru-logo-light.svg
-git -C $C/$HOTARU show origin/main:branding/hotaru-symbol.svg > $I/hotaru-logo-dark.svg
+git -C $C/Nagi show origin/main:assets/logo.svg > $I/nagi-logo.svg
+git -C $C/Paperize show origin/main:assets/logo.svg > $I/paperize-logo.svg
+git -C $C/Hotaru show origin/main:assets/symbol.svg > $I/hotaru-logo-dark.svg   # hotaru-logo-light.svg is its light-card recolour
 git -C $C/Koma show origin/main:assets/logo.svg > $I/koma-logo.svg
-git -C $C/ModernLrcParser show origin/main:assets/logo.svg > $I/modernlrc-logo.svg
+git -C $C/ModernLrc show origin/main:assets/logo.svg > $I/modernlrc-logo.svg
 for t in light dark; do
   git -C $C/Nagi show origin/media:readme/inputs/library-$t.png > $I/nagi-library-$t.png
   git -C $C/Koma show origin/media:readme/inputs/marks-$t.png > $I/koma-marks-$t.png
@@ -58,8 +56,8 @@ for t in light dark; do
   git -C $C/Paperize show origin/media:readme/inputs/$t-home.png > $I/paperize-home-$t.png
   git -C $C/Paperize show origin/media:readme/inputs/$t-effects.png > $I/paperize-effects-$t.png
 done
-git -C $C/$HOTARU show origin/media:store/screenshot-1.png > $I/hotaru-home.png
-for f in hero.cs.txt hero.out.txt song.lrc.txt; do git -C $C/ModernLrcParser show origin/media:readme/inputs/$f > $I/modernlrc-$f; done
+git -C $C/Hotaru show origin/media:store/screenshot-1.png > $I/hotaru-home.png
+for f in hero.cs.txt hero.out.txt song.lrc.txt; do git -C $C/ModernLrc show origin/media:readme/inputs/$f > $I/modernlrc-$f; done
 ```
 
 The crops in `build.cjs` are in each input's own pixels. If a project re-captures at a different size or layout, adjust that project's crop, rebuild, and look at both themes.
