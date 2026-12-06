@@ -13,46 +13,53 @@ npm ci && npx playwright install chromium
 node readme/build.cjs ../Anthonyy232
 ```
 
-That rewrites all 14 PNGs (1792 px wide, 1280 CSS px at 1.4x) in `../Anthonyy232/.github/readme/`. Commit the changed ones on `main`. No network is needed after the install: the fonts and every input are on this branch.
+That rewrites all 14 PNGs in `../Anthonyy232/.github/readme/`: 1280 CSS px wide at 1.6x (2048 px), cards 560 px tall. Commit the changed ones on `main`. No network is needed after the install: the fonts and every input are on this branch. The ModernLrc code uses Cascadia Code, which comes with Windows; elsewhere the browser falls back to another monospace font.
+
+The script fails rather than writing a card that breaks the layout rules: the stage 28 px from the card on every side it faces, the product at least 40 px clear of the stage, and every card's copy two lines of headline and two lines of text, so the cards line up.
 
 ## Layout
 
-- `readme/build.cjs`: draws the hero and the cards in Chromium. Project names, taglines, accents and the crop of each project hero are at the top.
-- `readme/inputs/`: copies of what the cards show from the project repos, so the build doesn't need them on disk.
+- `readme/build.cjs`: draws the hero and the cards in Chromium. Each project's name, headline, line, platforms, accent, stage colours and product are in `projects` at the top.
+- `readme/inputs/`: the logos and the screenshots the cards show, copied from each project so the build doesn't need them on disk.
 - `fonts/`: Instrument Serif regular and italic (latin subset), under the SIL Open Font License in `fonts/OFL.txt`.
+
+Each card shows one focused view of the product, taken from the project's own captures at their native resolution and only ever shrunk:
+
+| Card | Input | What it shows |
+| --- | --- | --- |
+| Nagi | `nagi-library-<theme>.png` | The library page of the 1440x880 window (1.25x), cropped to its header, columns and eight rows |
+| Hotaru | `hotaru-home.png` | Home captured on the headset (2.25x), cropped to the featured episode and Continue Watching; the app has one theme |
+| Koma | `koma-marks-<theme>.png` | The frozen desktop around the marked-up selection and the toolbar |
+| Paperize | `paperize-home-<theme>.png`, `paperize-effects-<theme>.png` | Two whole phones, the wallpaper tab and the effects |
+| Hare | `hare-popup-<theme>.png` | The toolbar popup (2x), at its real size |
+| ModernLrc | `modernlrc-*.txt` | song.lrc and the Program.cs that reads it, drawn as text the way ModernLrc's own images draw them |
 
 ## Refresh the inputs
 
-When a project's logo or README hero changes, copy the new file over the old one and rebuild:
-
-| Input | Source |
-| --- | --- |
-| `hare-logo.svg` | [Hare `assets/logo.svg`](https://raw.githubusercontent.com/Anthonyy232/Hare/main/assets/logo.svg) |
-| `nagi-logo.svg` | [Nagi `media/AppLogo.svg`](https://raw.githubusercontent.com/Anthonyy232/Nagi/master/media/AppLogo.svg) |
-| `paperize-logo.svg` | [Paperize `app/src/main/ic_launcher.svg`](https://raw.githubusercontent.com/Anthonyy232/Paperize/master/app/src/main/ic_launcher.svg) |
-| `hotaru-logo-light.svg` | [Hotaru `branding/hotaru-symbol-on-light.svg`](https://raw.githubusercontent.com/Anthonyy232/Hotaru/main/branding/hotaru-symbol-on-light.svg) |
-| `hotaru-logo-dark.svg` | [Hotaru `branding/hotaru-symbol.svg`](https://raw.githubusercontent.com/Anthonyy232/Hotaru/main/branding/hotaru-symbol.svg) |
-| `koma-logo.svg` | [Koma `assets/logo.svg`](https://raw.githubusercontent.com/Anthonyy232/Koma/main/assets/logo.svg) |
-| `modernlrc-logo.svg` | [ModernLrcParser `assets/logo.svg`](https://raw.githubusercontent.com/Anthonyy232/ModernLrcParser/main/assets/logo.svg) |
-| `<project>-hero-<light\|dark>.png` | `.github/readme/hero-<light\|dark>.png` on each project's default branch, for example [Hare's](https://raw.githubusercontent.com/Anthonyy232/Hare/main/.github/readme/hero-light.png) |
-
-With the project repos cloned side by side, this does all of it:
+When a project's logo or captures change, copy the new files over the old ones and rebuild. With the project repos cloned side by side (Hotaru's clone may be named `JellyQuest`; set `HOTARU` to its folder name):
 
 ```bash
 export MSYS_NO_PATHCONV=1   # only for Git Bash on Windows
 C=..   # folder holding Hare, Nagi, Paperize, Hotaru, Koma and ModernLrcParser
+HOTARU=Hotaru
 I=readme/inputs
+for r in Hare Nagi Paperize $HOTARU Koma ModernLrcParser; do git -C $C/$r fetch -q origin; done
 git -C $C/Hare show origin/main:assets/logo.svg > $I/hare-logo.svg
-git -C $C/Nagi show origin/master:media/AppLogo.svg > $I/nagi-logo.svg
+git -C $C/Nagi show origin/master:assets/logo.svg > $I/nagi-logo.svg
 git -C $C/Paperize show origin/master:app/src/main/ic_launcher.svg > $I/paperize-logo.svg
-git -C $C/Hotaru show origin/main:branding/hotaru-symbol-on-light.svg > $I/hotaru-logo-light.svg
-git -C $C/Hotaru show origin/main:branding/hotaru-symbol.svg > $I/hotaru-logo-dark.svg
+git -C $C/$HOTARU show origin/main:branding/hotaru-symbol-on-light.svg > $I/hotaru-logo-light.svg
+git -C $C/$HOTARU show origin/main:branding/hotaru-symbol.svg > $I/hotaru-logo-dark.svg
 git -C $C/Koma show origin/main:assets/logo.svg > $I/koma-logo.svg
 git -C $C/ModernLrcParser show origin/main:assets/logo.svg > $I/modernlrc-logo.svg
-for p in Hare:main:hare Nagi:master:nagi Paperize:master:paperize Hotaru:main:hotaru Koma:main:koma ModernLrcParser:main:modernlrc; do
-  IFS=: read r b n <<< "$p"
-  for t in light dark; do git -C $C/$r show "origin/$b:.github/readme/hero-$t.png" > $I/$n-hero-$t.png; done
+for t in light dark; do
+  git -C $C/Nagi show origin/media:readme/inputs/library-$t.png > $I/nagi-library-$t.png
+  git -C $C/Koma show origin/media:readme/inputs/marks-$t.png > $I/koma-marks-$t.png
+  git -C $C/Hare show origin/media:readme/inputs/popup-$t.png > $I/hare-popup-$t.png
+  git -C $C/Paperize show origin/media:readme/inputs/$t-home.png > $I/paperize-home-$t.png
+  git -C $C/Paperize show origin/media:readme/inputs/$t-effects.png > $I/paperize-effects-$t.png
 done
+git -C $C/$HOTARU show origin/media:store/screenshot-1.png > $I/hotaru-home.png
+for f in hero.cs.txt hero.out.txt song.lrc.txt; do git -C $C/ModernLrcParser show origin/media:readme/inputs/$f > $I/modernlrc-$f; done
 ```
 
-The crops in `build.cjs` are in the hero's 1280 px layout space; if a hero's layout moves, adjust that project's `crop` (`x`, `y`, scale `s`).
+The crops in `build.cjs` are in each input's own pixels. If a project re-captures at a different size or layout, adjust that project's crop, rebuild, and look at both themes.
